@@ -239,3 +239,11 @@ p{margin:0;text-wrap:pretty}
 @media (max-width:760px){.cap{transform:translateY(34px)}.cap.on{transform:none}}
 .int-rio{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}
 @media (prefers-reduced-motion:reduce){.cap{opacity:1;transform:none;filter:none}}
+/* v23: páginas separadas */
+.pag-inicio .trav{height:400vh}
+.tr{padding:56px 0 72px}
+.tr-cab{margin-bottom:40px}
+.tr-cab h2{max-width:14ch}
+.pre{padding:72px 0}
+.int-cab{min-height:52vh}
+@media (max-width:760px){.esc-pin{padding-top:110px}}
