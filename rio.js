@@ -45,23 +45,23 @@
     '  float cell=mn*.022; vec2 g=px/cell; vec2 id=floor(g); vec2 f=fract(g)-.5;',
     '  float r=h21(id); vec2 off=vec2(h21(id+3.1),h21(id+7.7))-.5;',
     '  float sz=.12+.22*h21(id+1.9); float d=length(f-off*.5)/sz;',
-    '  float on=step(r,M*.55);',
+    '  float on=step(r,M*.32);',
     '  if(d<1.&&on>.5){vec2 n=(f-off*.5)/sz; float hh=sqrt(1.-d*d);',
-    '   vec3 rc=vid(s-n*sz*cell/R*1.4); rc=rc*1.08+.03;',
-    '   rc*=1.-.35*smoothstep(.6,1.,d); rc+=pow(max(dot(normalize(vec3(n,hh)),normalize(vec3(-.4,.5,.8))),0.),18.)*.7;',
+    '   vec3 rc=vid(s+n*sz*cell/R*1.6); rc=rc*1.06+.03;',
+    '   rc*=1.-.18*smoothstep(.7,1.,d)*(.5+.5*n.y*-1.); rc+=pow(max(dot(normalize(vec3(n,hh)),normalize(vec3(-.4,.5,.8))),0.),18.)*.7;',
     '   col=mix(col,rc,smoothstep(1.,.85,d)*M);}',
     ' }',
     // gotas grandes
     ' for(int i=0;i<' + MAXG + ';i++){vec4 q=G[i]; if(q.w<.01)continue;',
     '  vec2 c=q.xy*R; float rad=q.z*mn; vec2 dv=px-c; dv.y*=1.08; float d=length(dv)/rad; if(d>1.15)continue;',
     '  vec2 n=dv/rad; float hh=sqrt(max(1.-d*d,0.));',
-    '  vec3 rc=vid(s-n*q.z*mn/R*vec2(1.,1.)*1.7*(.6+.4*hh));',
-    '  rc=rc*1.1+.04;',
-    '  float edge=smoothstep(.55,1.,d); rc*=1.-.45*edge;',
+    '  vec3 rc=vid(s+n*q.z*mn/R*1.9*(.55+.45*hh));',
+    '  rc=rc*1.07+.035;',
+    '  float edge=smoothstep(.7,1.,d); rc*=1.-.22*edge*(.6-.4*n.y);',
     '  vec3 N=normalize(vec3(n*.9,hh+.15)); float sp=pow(max(dot(N,normalize(vec3(-.45,.55,.7))),0.),40.);',
     '  rc+=sp*1.1+pow(max(dot(N,normalize(vec3(.3,-.5,.8))),0.),6.)*.08;',
     '  float a=smoothstep(1.,.92,d)*q.w;',
-    '  float sh=smoothstep(1.15,1.,d)*(1.-smoothstep(.9,1.,d))*.25*q.w;', // sombra fina alrededor
+    '  float sh=smoothstep(1.12,1.,length(dv-vec2(0.,-rad*.08))/rad)*(1.-smoothstep(.92,1.,d))*.16*q.w;', // sombra fina alrededor
     '  col*=1.-sh; col=mix(col,rc,a);}',
     ' col=pow(col,vec3(.97))*L;',
     ' gl_FragColor=vec4(col,1.);',
@@ -89,12 +89,12 @@
   function salpica(x, y, fuerza) {
     if (reduce) return;
     fuerza = fuerza || 1;
-    onda = { x: x, y: y, t: 0, f: 1.2 * fuerza }; niebla = Math.min(1, niebla + .9 * fuerza);
-    var n = Math.round(26 * fuerza);
+    onda = { x: x, y: y, t: 0, f: 2.0 * fuerza }; niebla = Math.min(1, niebla + .8 * fuerza);
+    var n = Math.round(32 * fuerza);
     for (var i = 0; i < n; i++) {
       var ang = Math.random() * Math.PI * 2, dist = Math.pow(Math.random(), .7) * .42;
       var r = (Math.random() < .2 ? .035 + Math.random() * .03 : .008 + Math.random() * .022);
-      gotas.push({ x: x + Math.cos(ang) * dist * .75, y: y + Math.sin(ang) * dist, r: 0, rf: r, vx: Math.cos(ang) * .0006, vy: Math.sin(ang) * .0006, vida: 0, dur: 2.6 + Math.random() * 2.2, crece: .06 + Math.random() * .12 });
+      gotas.push({ x: x + Math.cos(ang) * dist * .75, y: y + Math.sin(ang) * dist, r: 0, rf: r, vx: Math.cos(ang) * .0006, vy: Math.sin(ang) * .0006, vida: 0, dur: 1.4 + Math.random() * 1.6, crece: .06 + Math.random() * .12 });
     }
     if (gotas.length > MAXG) gotas.splice(0, gotas.length - MAXG);
   }
@@ -150,8 +150,8 @@
         if (g.vida > g.dur) gotas.splice(i, 1);
       }
       arr.fill(0);
-      gotas.forEach(function (g, k) { var a = Math.min(1, (g.dur - g.vida) / .8); arr[k * 4] = g.x; arr[k * 4 + 1] = 1 - g.y; arr[k * 4 + 2] = g.r; arr[k * 4 + 3] = Math.max(0, a); });
-      onda.t += dt; niebla = Math.max(0, niebla - dt * .45);
+      gotas.forEach(function (g, k) { var a = Math.min(1, (g.dur - g.vida) / .6); arr[k * 4] = g.x; arr[k * 4 + 1] = 1 - g.y; arr[k * 4 + 2] = g.r; arr[k * 4 + 3] = Math.max(0, a); });
+      onda.t += dt; niebla = Math.max(0, niebla - dt * .9);
       gl.uniform2f(U.R, cv.width, cv.height); gl.uniform2f(U.VR, v.videoWidth, v.videoHeight);
       gl.uniform1f(U.Z, 1 + p * .12); gl.uniform1f(U.T, now / 1000);
       gl.uniform4fv(U.G, arr); gl.uniform4f(U.O, onda.x, 1 - onda.y, onda.t, onda.f); gl.uniform1f(U.M, niebla); gl.uniform1f(U.L, 1);

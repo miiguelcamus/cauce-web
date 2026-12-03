@@ -3,6 +3,7 @@
   var $ = function (s, c) { return (c || document).querySelector(s); };
   var $$ = function (s, c) { return Array.prototype.slice.call((c || document).querySelectorAll(s)); };
   var cl = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+  var movil = matchMedia('(max-width: 760px)').matches;
 
   var burger = $('.burger'), menu = $('#menu');
   if (burger) burger.addEventListener('click', function () {
